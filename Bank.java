@@ -6,31 +6,40 @@ import java.util.HashMap;
 import java.util.List;
 
 public class Bank {
-    private HashMap<String, BankAccount> map = new HashMap<>();
+    private final AccountRepository repository;
+
+    public Bank(AccountRepository repository) {
+        this.repository = repository;
+    }
 
     public void openAccount(BankAccount account) {
-        if (map.containsKey(account.getNumber())) {
+        if (repository.findByNumber(account.getNumber()) != null) {
             throw new DuplicateAccountException("This Account already exists");
-        } else {
-            map.put(account.getNumber(), account);
         }
+        repository.save(account);
     }
 
     public BankAccount findAccount(String number) {
-        BankAccount b = map.get(number);
+        BankAccount b = repository.findByNumber(number);
         if (b == null) {
             throw new AccountNotFoundException("Account not found: " + number);
         }
         return b;
     }
-    public List<BankAccount> getAllAccounts(){
-        ArrayList<BankAccount> list = new ArrayList<>();
 
-        for(BankAccount a: map.values()){
-            list.add(a);
-        }
+    public void deposit(String number, BigDecimal amount) {
+        BankAccount account = findAccount(number);
+        account.deposit(amount);
+        repository.save(account);
+    }
 
-        return list;
+    public void withdraw(String number, BigDecimal amount) {
+        BankAccount account = findAccount(number);
+        account.withdraw(amount);
+        repository.save(account);
+    }
+    public List<BankAccount> getAllAccounts() {
+        return repository.findAll();
     }
     public void transfer(String fromNo, String toNo, BigDecimal amount) {
         BankAccount source = findAccount(fromNo);
