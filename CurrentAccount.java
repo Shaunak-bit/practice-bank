@@ -13,6 +13,13 @@ public  class CurrentAccount extends BankAccount {
     }
 
     @Override
+    public String getType(){
+        return "CURRENT";
+    }
+
+    public BigDecimal getOverdraftLimit() {
+        return overdraftLimit;
+    }
     public BigDecimal monthlyInterest() {
         return BigDecimal.ZERO;
     }

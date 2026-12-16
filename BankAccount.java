@@ -53,5 +53,5 @@ public  abstract class BankAccount  {
         balance = balance.subtract(amount);
         list.add(new Transaction(TransactionType.WITHDRAW,amount));
     }
-
+    public abstract String getType();
 }

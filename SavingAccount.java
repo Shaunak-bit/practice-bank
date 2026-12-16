@@ -16,6 +16,12 @@ public class SavingAccount extends BankAccount {
     }
 
     @Override
+    public String getType(){
+        return  "SAVINGS";
+    }
+    public BigDecimal getInterestRate() {
+        return interestRate;
+    }
     public BigDecimal monthlyInterest() {
         return getBalance()
                 .multiply(interestRate)
