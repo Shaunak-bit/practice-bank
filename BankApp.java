@@ -1,9 +1,14 @@
 package Practice;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.*;
 
 public class BankApp {
+
     static void openSavings(Scanner sc, Bank bank) {
+
+
         System.out.print("Account number: ");
         String number = sc.nextLine();
 
@@ -43,7 +48,7 @@ public class BankApp {
         BigDecimal amount = new BigDecimal(sc.nextLine());
 
 
-        bank.findAccount(number).deposit(amount);
+        bank.deposit(number, amount);
         System.out.println("deposited");
     }
 
@@ -54,7 +59,7 @@ public class BankApp {
         BigDecimal amount = new BigDecimal(sc.nextLine());
 
 
-        bank.findAccount(no).withdraw(amount);
+        bank.withdraw(no, amount);;
         System.out.println("withdrawing successful");
 
     }
@@ -83,7 +88,18 @@ public class BankApp {
     }
 
     public static void main(String[] args) {
-        Bank bank = new Bank(new InMemoryAccountRepository());
+        Properties props = new Properties();
+        try (FileInputStream in = new FileInputStream("db.properties")) {
+            props.load(in);
+        } catch (IOException e) {
+            System.out.println("Cannot read db.properties: " + e.getMessage());
+            return;
+        }
+        Bank bank = new Bank(new PostgresAccountRepository(
+                props.getProperty("url"),
+                props.getProperty("user"),
+                props.getProperty("password")));
+
         Scanner sc = new Scanner(System.in);
         boolean running = true;
 
