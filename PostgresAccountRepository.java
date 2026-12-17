@@ -10,6 +10,18 @@ public class PostgresAccountRepository implements AccountRepository {
     private final String user;
     private final String password;
 
+    private BankAccount mapRow(ResultSet rs) throws SQLException {
+        String number = rs.getString("number");
+        String owner = rs.getString("owner");
+        BigDecimal balance = rs.getBigDecimal("balance");
+        String type = rs.getString("type");
+
+        if ("SAVINGS".equals(type)) {
+            return new SavingAccount(number, owner, balance, rs.getBigDecimal("interest_rate"));
+        }
+        return new CurrentAccount(number, owner, balance, rs.getBigDecimal("overdraft_limit"));
+    }
+
     public PostgresAccountRepository(String url, String user, String password) {
         this.url = url;
         this.user = user;
@@ -30,16 +42,7 @@ public class PostgresAccountRepository implements AccountRepository {
                 if (!rs.next()) {
                     return null;
                 }
-
-                String owner = rs.getString("owner");
-                BigDecimal balance = rs.getBigDecimal("balance");
-                String type = rs.getString("type");
-
-                if ("SAVINGS".equals(type)) {
-                    return new SavingAccount(number, owner, balance, rs.getBigDecimal("interest_rate"));
-                } else {
-                    return new CurrentAccount(number, owner, balance, rs.getBigDecimal("overdraft_limit"));
-                }
+                return mapRow(rs);
             }
         } catch (SQLException e) {
             throw new RuntimeException("Database error", e);
@@ -86,16 +89,7 @@ public class PostgresAccountRepository implements AccountRepository {
              ResultSet rs = stmt.executeQuery(sql)) {
 
             while (rs.next()) {
-                String number = rs.getString("number");
-                String owner = rs.getString("owner");
-                BigDecimal balance = rs.getBigDecimal("balance");
-                String type = rs.getString("type");
-
-                if ("SAVINGS".equals(type)) {
-                    list.add(new SavingAccount(number, owner, balance, rs.getBigDecimal("interest_rate")));
-                } else {
-                    list.add(new CurrentAccount(number, owner, balance, rs.getBigDecimal("overdraft_limit")));
-                }
+                list.add(mapRow(rs));
             }
 
             return list;

@@ -24,6 +24,10 @@ public class RepoTest {
         m.deposit(new BigDecimal("100"));
         repo.save(m);                                                // same number: updates, no duplicate error
         System.out.println(repo.findByNumber("2001").getBalance());  // 600.00
+
+        for (BankAccount b : repo.findAll()) {
+            System.out.println(b.getNumber() + " " + b.getOwner() + " " + b.getBalance());
+        }
     }
 
 }
